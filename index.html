@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard de Influencer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="styles.css" rel="stylesheet">
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <header class="bg-slate-900 text-white">
+    <div class="max-w-6xl mx-auto px-4 py-6">
+      <h1 class="text-2xl font-bold">Dashboard de Influencer</h1>
+      <p class="text-slate-300 text-sm">Instagram · TikTok · YouTube — comisión del 15% por venta</p>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+    <!-- Bloque 1: KPIs principales -->
+    <section>
+      <h2 class="text-lg font-bold mb-3">Indicadores principales</h2>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4" id="kpis"></div>
+    </section>
+
+    <!-- Bloque 2: Drivers -->
+    <section class="space-y-6">
+      <h2 class="text-lg font-bold">Drivers del resultado</h2>
+
+      <!-- Funnel -->
+      <div class="bg-white rounded-xl shadow p-5">
+        <h3 class="font-semibold mb-1">Conversión por etapas (funnel de ventas)</h3>
+        <p class="text-xs text-slate-500 mb-4">Valor de cada etapa y % respecto a la etapa anterior</p>
+        <div id="chart-funnel" class="space-y-4"></div>
+      </div>
+
+      <!-- Plataforma -->
+      <div class="bg-white rounded-xl shadow p-5">
+        <h3 class="font-semibold mb-4">Rendimiento por plataforma</h3>
+        <div class="grid lg:grid-cols-3 gap-6 mb-6">
+          <div>
+            <h4 class="text-sm font-medium">Conversión</h4>
+            <p class="text-xs text-slate-500 mb-3">Ventas / alcance</p>
+            <div id="chart-conv" class="space-y-4"></div>
+          </div>
+          <div>
+            <h4 class="text-sm font-medium">Retorno (ROI)</h4>
+            <p class="text-xs text-slate-500 mb-3">Comisiones / costes</p>
+            <div id="chart-roi" class="space-y-4"></div>
+          </div>
+          <div>
+            <h4 class="text-sm font-medium">Engagement rate</h4>
+            <p class="text-xs text-slate-500 mb-3">Interacciones / alcance</p>
+            <div id="chart-eng-plataforma" class="space-y-4"></div>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- Calidad -->
+      <div class="bg-white rounded-xl shadow p-5">
+        <h3 class="font-semibold mb-1">Calidad</h3>
+        <p class="text-xs text-slate-500 mb-4">Ratio de leads cualificados, attendance rate y pass rate</p>
+        <div id="chart-calidad" class="grid md:grid-cols-3 gap-6"></div>
+      </div>
+
+      <!-- Producto -->
+      <div class="bg-white rounded-xl shadow p-5">
+        <h3 class="font-semibold mb-4">Rendimiento por producto</h3>
+        <div class="grid lg:grid-cols-3 gap-6">
+          <div>
+            <h4 class="text-sm font-medium">Ingresos y comisión</h4>
+            <p class="text-xs text-slate-500 mb-3">Ordenado de mayor a menor comisión</p>
+            <div id="chart-productos" class="space-y-4"></div>
+          </div>
+          <div>
+            <h4 class="text-sm font-medium">Conversión</h4>
+            <p class="text-xs text-slate-500 mb-3">Ventas / alcance</p>
+            <div id="chart-conv-producto" class="space-y-4"></div>
+          </div>
+          <div>
+            <h4 class="text-sm font-medium">Engagement rate</h4>
+            <p class="text-xs text-slate-500 mb-3">Interacciones / alcance</p>
+            <div id="chart-eng-producto" class="space-y-4"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <!-- Actividad -->
+        <div class="bg-white rounded-xl shadow p-5 overflow-x-auto">
+          <h3 class="font-semibold mb-1">Actividad</h3>
+          <p class="text-xs text-slate-500 mb-4">Piezas publicadas por plataforma</p>
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-500 border-b">
+              <tr>
+                <th class="py-2">Plataforma</th>
+                <th class="py-2 text-right">Posts</th>
+                <th class="py-2 text-right">Stories</th>
+                <th class="py-2 text-right">Reels / Shorts</th>
+                <th class="py-2 text-right">Vídeos</th>
+                <th class="py-2 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-actividad"></tbody>
+          </table>
+        </div>
+
+        <!-- Engagement -->
+        <div class="bg-white rounded-xl shadow p-5">
+          <h3 class="font-semibold mb-1">Engagement</h3>
+          <p class="text-xs text-slate-500 mb-3">Likes, comentarios, compartidos y guardados por plataforma</p>
+          <div id="leyenda-eng" class="flex flex-wrap gap-x-4 gap-y-1 text-xs mb-4"></div>
+          <div id="chart-eng-tipos" class="space-y-5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bloque 3: Detalles operacionales -->
+    <section class="space-y-6">
+      <h2 class="text-lg font-bold">Detalles operacionales</h2>
+
+      <!-- Alertas -->
+      <div class="bg-white rounded-xl shadow p-5">
+        <h3 class="font-semibold mb-1">Alertas</h3>
+        <p class="text-xs text-slate-500 mb-4">Caídas fuertes y picos de conversión (±30% vs periodo anterior) y anomalías de rendimiento</p>
+        <div id="alertas" class="space-y-2"></div>
+      </div>
+
+      <!-- Tabla de productos -->
+      <div class="bg-white rounded-xl shadow p-5 overflow-x-auto">
+        <h3 class="font-semibold mb-4">Productos</h3>
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs uppercase text-slate-500 border-b">
+            <tr>
+              <th class="py-2">Producto</th>
+              <th class="py-2 text-right">Precio</th>
+              <th class="py-2 text-right">Conversiones</th>
+              <th class="py-2 text-right">Ingresos</th>
+              <th class="py-2 text-right">Comisiones generadas</th>
+              <th class="py-2 text-right">Coste</th>
+              <th class="py-2 text-right">ROI</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-productos"></tbody>
+        </table>
+      </div>
+
+      <!-- Tabla de plataformas -->
+      <div class="bg-white rounded-xl shadow p-5 overflow-x-auto">
+        <h3 class="font-semibold mb-1">Plataformas</h3>
+        <p class="text-xs text-slate-500 mb-4">★ = mejor plataforma en esa métrica</p>
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs uppercase text-slate-500 border-b">
+            <tr>
+              <th class="py-2">Plataforma</th>
+              <th class="py-2 text-right">Alcance</th>
+              <th class="py-2 text-right">Engagement</th>
+              <th class="py-2 text-right">Conversiones</th>
+              <th class="py-2 text-right">Conversión</th>
+              <th class="py-2 text-right">ROI</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-plataformas"></tbody>
+          <tfoot id="mejor-plataforma" class="border-t-2"></tfoot>
+        </table>
+      </div>
+
+      <!-- Tabla de campañas -->
+      <div class="bg-white rounded-xl shadow p-5 overflow-x-auto">
+        <h3 class="font-semibold mb-1">Campañas</h3>
+        <p class="text-xs text-slate-500 mb-4">Rendimiento según ROI: Alto ≥ 2,5x · Medio ≥ 1,5x · Bajo ≥ 1x · Pérdida &lt; 1x</p>
+        <table class="w-full text-sm text-left whitespace-nowrap">
+          <thead class="text-xs uppercase text-slate-500 border-b">
+            <tr>
+              <th class="py-2 pr-3">Campaña</th>
+              <th class="py-2 pr-3">Fechas</th>
+              <th class="py-2 pr-3">Producto</th>
+              <th class="py-2 text-right">Alcance</th>
+              <th class="py-2 text-right">Conversiones</th>
+              <th class="py-2 text-right">Comisión</th>
+              <th class="py-2 text-right">Coste</th>
+              <th class="py-2 text-right">Conversión</th>
+              <th class="py-2 text-right">Δ conv.</th>
+              <th class="py-2 text-right">ROI</th>
+              <th class="py-2 pl-3">Rendimiento</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-campanias"></tbody>
+        </table>
+      </div>
+
+      <!-- Listados con filtros -->
+      <div class="bg-white rounded-xl shadow p-5">
+        <h3 class="font-semibold mb-4">Listados</h3>
+        <div class="flex flex-wrap gap-4 mb-4 text-sm">
+          <label class="flex flex-col gap-1 text-xs text-slate-500">Listado
+            <select id="f-lista" class="border rounded-lg px-2 py-1.5 text-sm text-slate-800">
+              <option value="productos">Top productos</option>
+              <option value="plataformas">Top plataformas</option>
+              <option value="campanias">Top campañas</option>
+              <option value="oportunidades">Oportunidades de mejora</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1 text-xs text-slate-500">Ordenar por
+            <select id="f-metrica" class="border rounded-lg px-2 py-1.5 text-sm text-slate-800 disabled:opacity-40">
+              <option value="comision">Comisión</option>
+              <option value="conversion">Conversión</option>
+              <option value="roi">ROI</option>
+              <option value="engagement">Engagement</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1 text-xs text-slate-500">Plataforma
+            <select id="f-plataforma" class="border rounded-lg px-2 py-1.5 text-sm text-slate-800 disabled:opacity-40">
+              <option value="">Todas</option>
+              <option>Instagram</option>
+              <option>TikTok</option>
+              <option>YouTube</option>
+            </select>
+          </label>
+        </div>
+        <ol id="lista" class="space-y-3"></ol>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const COMISION = 0.15;
+    const PRECIOS = { "Producto A": 50, "Producto B": 120, "Producto C": 80 };
+    const COLORES = { Instagram: "bg-pink-500", TikTok: "bg-slate-800", YouTube: "bg-red-500" };
+    const COLORES_PROD = { "Producto A": "bg-sky-500", "Producto B": "bg-violet-500", "Producto C": "bg-amber-500" };
+
+    // Datos de ejemplo consolidados de las tres plataformas
+    const datos = [
+      { plataforma: "Instagram", producto: "Producto A", alcance: 45000, impresiones: 68000,  clics: 1900, interacciones: 2700, ventas: 90,  coste: 300 },
+      { plataforma: "Instagram", producto: "Producto B", alcance: 38000, impresiones: 57000,  clics: 1500, interacciones: 2660, ventas: 40,  coste: 280 },
+      { plataforma: "Instagram", producto: "Producto C", alcance: 30000, impresiones: 45000,  clics: 1100, interacciones: 1800, ventas: 55,  coste: 220 },
+      { plataforma: "TikTok",    producto: "Producto A", alcance: 90000, impresiones: 150000, clics: 3600, interacciones: 7200, ventas: 120, coste: 350 },
+      { plataforma: "TikTok",    producto: "Producto B", alcance: 60000, impresiones: 98000,  clics: 1900, interacciones: 4200, ventas: 30,  coste: 300 },
+      { plataforma: "TikTok",    producto: "Producto C", alcance: 70000, impresiones: 115000, clics: 2600, interacciones: 5600, ventas: 85,  coste: 320 },
+      { plataforma: "YouTube",   producto: "Producto A", alcance: 25000, impresiones: 32000,  clics: 1100, interacciones: 1250, ventas: 35,  coste: 400 },
+      { plataforma: "YouTube",   producto: "Producto B", alcance: 30000, impresiones: 40000,  clics: 1500, interacciones: 2100, ventas: 60,  coste: 450 },
+      { plataforma: "YouTube",   producto: "Producto C", alcance: 20000, impresiones: 26000,  clics: 700,  interacciones: 1000, ventas: 25,  coste: 300 },
+    ];
+
+    // Datos de ejemplo no disponibles por plataforma/producto (suscripciones, satisfacción, tiempos)
+    const extra = {
+      inscripciones: 320,
+      usuariosActivos: 18400,
+      suscriptores: 372,
+      cuotaMensual: 12,
+      suscriptoresInicio: 400,
+      bajas: 28,
+      permanenciaMeses: 8.5,
+      procesosIniciados: 900,
+      nps: 42,
+      csat: 4.4,
+      diasHastaCompra: 3.2,
+      horasRespuesta: 5,
+      leadsCualificados: 210,
+      asistentes: 198,
+      ventasAprobadas: 497,
+    };
+
+    // Piezas publicadas por plataforma (Reels en Instagram, Shorts en YouTube)
+    const actividad = {
+      Instagram: { posts: 24, stories: 90, reels: 16, videos: 4 },
+      TikTok:    { posts: 0,  stories: 20, reels: 0,  videos: 60 },
+      YouTube:   { posts: 12, stories: 0,  reels: 20, videos: 8 },
+    };
+
+    // Desglose de interacciones por tipo (suma igual a interacciones de cada plataforma)
+    const TIPOS_ENG = [
+      ["likes", "Likes", "bg-rose-500"],
+      ["comentarios", "Comentarios", "bg-sky-500"],
+      ["compartidos", "Compartidos", "bg-emerald-500"],
+      ["guardados", "Guardados", "bg-amber-500"],
+    ];
+    const reacciones = {
+      Instagram: { likes: 5200,  comentarios: 520,  compartidos: 640,  guardados: 800 },
+      TikTok:    { likes: 12500, comentarios: 1100, compartidos: 2200, guardados: 1200 },
+      YouTube:   { likes: 3200,  comentarios: 650,  compartidos: 300,  guardados: 200 },
+    };
+
+    const eur = n => n.toLocaleString("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+    const num = n => n.toLocaleString("es-ES");
+    const pct = n => (n * 100).toLocaleString("es-ES", { maximumFractionDigits: 2 }) + "%";
+
+    // Agrupa por clave y calcula métricas derivadas
+    function agrupar(clave) {
+      const g = {};
+      datos.forEach(d => {
+        const a = g[d[clave]] ??= { nombre: d[clave], alcance: 0, impresiones: 0, clics: 0, interacciones: 0, ventas: 0, ingresos: 0, coste: 0 };
+        a.alcance += d.alcance;
+        a.impresiones += d.impresiones;
+        a.clics += d.clics;
+        a.interacciones += d.interacciones;
+        a.ventas += d.ventas;
+        a.ingresos += d.ventas * PRECIOS[d.producto];
+        a.coste += d.coste;
+      });
+      return Object.values(g).map(a => ({
+        ...a,
+        comision: a.ingresos * COMISION,
+        conversion: a.ventas / a.alcance,
+        engagement: a.interacciones / a.alcance,
+        roi: a.ingresos * COMISION / a.coste,
+      }));
+    }
+
+    const porPlataforma = agrupar("plataforma");
+    const porProducto = agrupar("producto");
+    const total = porPlataforma.reduce((t, p) => ({
+      alcance: t.alcance + p.alcance, impresiones: t.impresiones + p.impresiones, clics: t.clics + p.clics,
+      interacciones: t.interacciones + p.interacciones,
+      ventas: t.ventas + p.ventas, ingresos: t.ingresos + p.ingresos,
+      comision: t.comision + p.comision, coste: t.coste + p.coste,
+    }), { alcance: 0, impresiones: 0, clics: 0, interacciones: 0, ventas: 0, ingresos: 0, comision: 0, coste: 0 });
+
+    // KPIs agrupados por categoría: [etiqueta, valor, clase opcional]
+    const x = extra;
+    const beneficio = total.comision - total.coste;
+    const grupos = [
+      { titulo: "Volumen", borde: "border-sky-500", items: [
+        ["Ventas", num(total.ventas)],
+        ["Inscripciones", num(x.inscripciones)],
+        ["Usuarios activos", num(x.usuariosActivos)],
+        ["Impresiones", num(total.impresiones)],
+      ]},
+      { titulo: "Ingresos", borde: "border-emerald-500", items: [
+        ["Comisiones (15%)", eur(total.comision), "text-emerald-600"],
+        ["Ventas (revenue)", eur(total.ingresos)],
+        ["MRR suscripciones", eur(x.suscriptores * x.cuotaMensual)],
+        ["Precio medio de venta", eur(total.ingresos / total.ventas)],
+      ]},
+      { titulo: "Engagement", borde: "border-pink-500", items: [
+        ["Tasa de engagement", pct(total.interacciones / total.alcance)],
+        ["Interacciones totales", num(total.interacciones)],
+        ["Conversión (ventas / alcance)", pct(total.ventas / total.alcance)],
+      ]},
+      { titulo: "Retención", borde: "border-amber-500", items: [
+        ["Churn (tasa de bajas)", pct(x.bajas / x.suscriptoresInicio)],
+        ["Permanencia media", x.permanenciaMeses.toLocaleString("es-ES") + " meses"],
+        ["Compleción del proceso", pct(total.ventas / x.procesosIniciados)],
+      ]},
+      { titulo: "Rendimiento", borde: "border-violet-500", items: [
+        ["Conversiones totales", num(total.ventas)],
+        ["CTR (clics / impresiones)", pct(total.clics / total.impresiones)],
+        ["Conversión (ventas / clics)", pct(total.ventas / total.clics)],
+      ]},
+      { titulo: "Satisfacción", borde: "border-teal-500", items: [
+        ["NPS", String(x.nps)],
+        ["CSAT", x.csat.toLocaleString("es-ES") + " / 5"],
+      ]},
+      { titulo: "Eficiencia", borde: "border-slate-500", items: [
+        ["Coste por resultado", eur(total.coste / total.ventas)],
+        ["Margen", pct(beneficio / total.comision), beneficio >= 0 ? "text-emerald-600" : "text-red-600"],
+        ["Beneficio neto", eur(beneficio), beneficio >= 0 ? "text-emerald-600" : "text-red-600"],
+        ["Tiempo hasta la compra", x.diasHastaCompra.toLocaleString("es-ES") + " días"],
+        ["Tiempo de respuesta", x.horasRespuesta + " h"],
+      ]},
+    ];
+    document.getElementById("kpis").innerHTML = grupos.map(g => `
+      <div class="bg-white rounded-xl shadow p-4 border-t-4 ${g.borde}">
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-3">${g.titulo}</h3>
+        <dl class="grid grid-cols-2 gap-x-4 gap-y-3">
+          ${g.items.map(([t, v, c = ""]) => `
+            <div>
+              <dt class="text-xs text-slate-500">${t}</dt>
+              <dd class="text-lg font-bold ${c}">${v}</dd>
+            </div>`).join("")}
+        </dl>
+      </div>`).join("");
+
+    // Barras horizontales: items = [{nombre, valor, texto, color}]
+    function barras(id, items, max = Math.max(...items.map(i => i.valor))) {
+      document.getElementById(id).innerHTML = items.map(i => `
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <span>${i.nombre}</span><span class="font-medium">${i.texto}</span>
+          </div>
+          <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full rounded-full ${i.color}" style="width:${Math.max(i.valor / max * 100, 1).toFixed(1)}%"></div>
+          </div>
+        </div>`).join("");
+    }
+
+    const plat = (campo, fmt) => porPlataforma.map(p => ({ nombre: p.nombre, valor: p[campo], texto: fmt(p[campo]), color: COLORES[p.nombre] }));
+
+    // Funnel: cada etapa muestra su % sobre la anterior
+    const etapas = [
+      ["Impresiones", total.impresiones],
+      ["Alcance", total.alcance],
+      ["Clics", total.clics],
+      ["Procesos de compra iniciados", x.procesosIniciados],
+      ["Ventas", total.ventas],
+    ];
+    barras("chart-funnel", etapas.map(([nombre, valor], i) => ({
+      nombre, valor, color: "bg-indigo-500",
+      texto: num(valor) + (i ? ` · ${pct(valor / etapas[i - 1][1])} de la etapa anterior` : ""),
+    })), total.impresiones);
+
+    // Calidad: porcentajes absolutos (base 1)
+    const calidad = [
+      ["Leads cualificados", x.leadsCualificados / x.inscripciones, "leads cualificados / inscripciones"],
+      ["Attendance rate", x.asistentes / x.inscripciones, "asistentes a lives o webinars / inscritos"],
+      ["Pass rate", x.ventasAprobadas / total.ventas, "ventas aprobadas sin impago ni devolución / ventas"],
+    ];
+    document.getElementById("chart-calidad").innerHTML = calidad.map(([nombre, v, nota]) => `
+      <div>
+        <div class="flex justify-between text-sm mb-1"><span>${nombre}</span><span class="font-medium">${pct(v)}</span></div>
+        <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full rounded-full bg-teal-500" style="width:${(v * 100).toFixed(1)}%"></div>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">${nota}</p>
+      </div>`).join("");
+
+    // Producto
+    barras("chart-productos", [...porProducto].sort((a, b) => b.comision - a.comision).map(p => ({
+      nombre: p.nombre, valor: p.comision,
+      texto: `${eur(p.comision)} · ingresos ${eur(p.ingresos)}`, color: COLORES_PROD[p.nombre],
+    })));
+    barras("chart-conv-producto", porProducto.map(p => ({
+      nombre: p.nombre, valor: p.conversion, texto: pct(p.conversion), color: COLORES_PROD[p.nombre],
+    })));
+    barras("chart-eng-producto", porProducto.map(p => ({
+      nombre: p.nombre, valor: p.engagement, texto: pct(p.engagement), color: COLORES_PROD[p.nombre],
+    })));
+    barras("chart-conv", plat("conversion", pct));
+    barras("chart-roi", plat("roi", v => v.toFixed(2) + "x"));
+    barras("chart-eng-plataforma", plat("engagement", pct));
+
+    // Actividad
+    document.getElementById("tabla-actividad").innerHTML = Object.entries(actividad).map(([nombre, a]) => `
+      <tr class="border-b last:border-0">
+        <td class="py-2 font-medium">${nombre}</td>
+        <td class="py-2 text-right">${a.posts}</td>
+        <td class="py-2 text-right">${a.stories}</td>
+        <td class="py-2 text-right">${a.reels}</td>
+        <td class="py-2 text-right">${a.videos}</td>
+        <td class="py-2 text-right font-semibold">${a.posts + a.stories + a.reels + a.videos}</td>
+      </tr>`).join("");
+
+    // Engagement por tipo: barra apilada por plataforma
+    document.getElementById("leyenda-eng").innerHTML = TIPOS_ENG.map(([, etiqueta, color]) =>
+      `<span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm ${color}"></span>${etiqueta}</span>`).join("");
+    document.getElementById("chart-eng-tipos").innerHTML = Object.entries(reacciones).map(([nombre, r]) => {
+      const suma = TIPOS_ENG.reduce((s, [k]) => s + r[k], 0);
+      return `
+        <div>
+          <div class="flex justify-between text-sm mb-1"><span>${nombre}</span><span class="font-medium">${num(suma)}</span></div>
+          <div class="flex h-3 rounded-full overflow-hidden bg-slate-100">
+            ${TIPOS_ENG.map(([k, , color]) => `<div class="${color}" style="width:${(r[k] / suma * 100).toFixed(1)}%"></div>`).join("")}
+          </div>
+          <p class="text-xs text-slate-500 mt-1">${TIPOS_ENG.map(([k, etiqueta]) => `${etiqueta} ${num(r[k])}`).join(" · ")}</p>
+        </div>`;
+    }).join("");
+
+    // ---- Bloque 3: detalles operacionales ----
+    const roiTxt = v => v.toFixed(2).replace(".", ",") + "x";
+    const mejor = (lista, campo) => lista.reduce((m, p) => p[campo] > m[campo] ? p : m);
+    const badge = (t, c) => `<span class="px-2 py-0.5 rounded-full text-xs font-medium ${c}">${t}</span>`;
+    const fecha = iso => new Date(iso).toLocaleDateString("es-ES", { day: "2-digit", month: "short", timeZone: "UTC" });
+    const nivelRendimiento = r =>
+      r >= 2.5 ? ["Alto", "bg-emerald-100 text-emerald-700"] :
+      r >= 1.5 ? ["Medio", "bg-sky-100 text-sky-700"] :
+      r >= 1 ? ["Bajo", "bg-amber-100 text-amber-700"] : ["Pérdida", "bg-red-100 text-red-700"];
+
+    // Campañas de ejemplo; *Prev = periodo anterior equivalente (base para detectar caídas y picos)
+    const campanias = [
+      { nombre: "Lanzamiento Producto A", plataforma: "Instagram", producto: "Producto A", inicio: "2026-09-01", fin: "2026-09-15", alcance: 30000, interacciones: 1800, ventas: 70,  coste: 200, alcancePrev: 28000, ventasPrev: 60 },
+      { nombre: "Reto Producto A",       plataforma: "TikTok",    producto: "Producto A", inicio: "2026-09-10", fin: "2026-09-24", alcance: 60000, interacciones: 4800, ventas: 110, coste: 250, alcancePrev: 55000, ventasPrev: 100 },
+      { nombre: "Review Producto B",     plataforma: "YouTube",   producto: "Producto B", inicio: "2026-09-15", fin: "2026-10-05", alcance: 18000, interacciones: 900,  ventas: 50,  coste: 300, alcancePrev: 16000, ventasPrev: 30 },
+      { nombre: "Unboxing Producto C",   plataforma: "TikTok",    producto: "Producto C", inicio: "2026-10-01", fin: "2026-10-14", alcance: 45000, interacciones: 3200, ventas: 40,  coste: 260, alcancePrev: 40000, ventasPrev: 75 },
+      { nombre: "Stories Producto B",    plataforma: "Instagram", producto: "Producto B", inicio: "2026-10-05", fin: "2026-10-12", alcance: 22000, interacciones: 800,  ventas: 12,  coste: 180, alcancePrev: 20000, ventasPrev: 22 },
+      { nombre: "Directo Producto C",    plataforma: "YouTube",   producto: "Producto C", inicio: "2026-10-10", fin: "2026-10-20", alcance: 12000, interacciones: 500,  ventas: 15,  coste: 250, alcancePrev: 11000, ventasPrev: 14 },
+      { nombre: "Colab Producto B",      plataforma: "TikTok",    producto: "Producto B", inicio: "2026-10-15", fin: "2026-10-30", alcance: 35000, interacciones: 2000, ventas: 20,  coste: 280, alcancePrev: 33000, ventasPrev: 22 },
+      { nombre: "Reels Producto A",      plataforma: "Instagram", producto: "Producto A", inicio: "2026-10-20", fin: "2026-11-05", alcance: 28000, interacciones: 1500, ventas: 48,  coste: 210, alcancePrev: 30000, ventasPrev: 70 },
+    ].map(c => {
+      const ingresos = c.ventas * PRECIOS[c.producto];
+      const comision = ingresos * COMISION;
+      const conversion = c.ventas / c.alcance;
+      return {
+        ...c, ingresos, comision, conversion,
+        variacion: conversion / (c.ventasPrev / c.alcancePrev) - 1,
+        roi: comision / c.coste,
+        engagement: c.interacciones / c.alcance,
+      };
+    });
+
+    // Tabla de productos
+    document.getElementById("tabla-productos").innerHTML = porProducto.map(p => `
+      <tr class="border-b last:border-0">
+        <td class="py-2 font-medium">${p.nombre}</td>
+        <td class="py-2 text-right">${eur(PRECIOS[p.nombre])}</td>
+        <td class="py-2 text-right">${num(p.ventas)}</td>
+        <td class="py-2 text-right">${eur(p.ingresos)}</td>
+        <td class="py-2 text-right font-semibold text-emerald-600">${eur(p.comision)}</td>
+        <td class="py-2 text-right">${eur(p.coste)}</td>
+        <td class="py-2 text-right">${roiTxt(p.roi)}</td>
+      </tr>`).join("");
+
+    // Tabla de plataformas con mejor valor por métrica
+    const colsPlat = [["alcance", num], ["engagement", pct], ["ventas", num], ["conversion", pct], ["roi", roiTxt]];
+    const mejores = Object.fromEntries(colsPlat.map(([k]) => [k, mejor(porPlataforma, k).nombre]));
+    document.getElementById("tabla-plataformas").innerHTML = porPlataforma.map(p => `
+      <tr class="border-b last:border-0">
+        <td class="py-2 font-medium">${p.nombre}</td>
+        ${colsPlat.map(([k, f]) => `<td class="py-2 text-right ${mejores[k] === p.nombre ? "font-semibold text-emerald-600" : ""}">${f(p[k])}${mejores[k] === p.nombre ? " ★" : ""}</td>`).join("")}
+      </tr>`).join("");
+    document.getElementById("mejor-plataforma").innerHTML = `
+      <tr class="text-xs uppercase text-slate-500">
+        <td class="py-2">Mejor plataforma</td>
+        ${colsPlat.map(([k]) => `<td class="py-2 text-right font-semibold normal-case text-slate-800">${mejores[k]}</td>`).join("")}
+      </tr>`;
+
+    // Tabla de campañas
+    document.getElementById("tabla-campanias").innerHTML = campanias.map(c => {
+      const [nivel, clase] = nivelRendimiento(c.roi);
+      const colorVar = c.variacion <= -0.3 ? "text-red-600" : c.variacion >= 0.3 ? "text-emerald-600" : "text-slate-500";
+      return `
+      <tr class="border-b last:border-0">
+        <td class="py-2 pr-3"><span class="font-medium">${c.nombre}</span><br><span class="text-xs text-slate-500">${c.plataforma}</span></td>
+        <td class="py-2 pr-3">${fecha(c.inicio)} – ${fecha(c.fin)}</td>
+        <td class="py-2 pr-3">${c.producto}</td>
+        <td class="py-2 text-right">${num(c.alcance)}</td>
+        <td class="py-2 text-right">${num(c.ventas)}</td>
+        <td class="py-2 text-right">${eur(c.comision)}</td>
+        <td class="py-2 text-right">${eur(c.coste)}</td>
+        <td class="py-2 text-right">${pct(c.conversion)}</td>
+        <td class="py-2 text-right ${colorVar}">${c.variacion > 0 ? "+" : ""}${pct(c.variacion)}</td>
+        <td class="py-2 text-right">${roiTxt(c.roi)}</td>
+        <td class="py-2 pl-3">${badge(nivel, clase)}</td>
+      </tr>`;
+    }).join("");
+
+    // Alertas
+    const sumaEn = (lista, campo) => lista.reduce((s, c) => s + c[campo], 0);
+    const engMedio = sumaEn(campanias, "interacciones") / sumaEn(campanias, "alcance");
+    const convMedia = sumaEn(campanias, "ventas") / sumaEn(campanias, "alcance");
+    const alertas = [];
+    campanias.forEach(c => {
+      const ref = `${c.nombre} (${c.plataforma})`;
+      if (c.variacion <= -0.3) alertas.push({ orden: 0, tipo: "Caída fuerte de conversión", clase: "border-red-500 bg-red-50", texto: `${ref}: conversión ${pct(c.conversion)}, ${pct(c.variacion)} vs periodo anterior.` });
+      if (c.variacion >= 0.3) alertas.push({ orden: 2, tipo: "Pico de conversión", clase: "border-emerald-500 bg-emerald-50", texto: `${ref}: conversión ${pct(c.conversion)}, +${pct(c.variacion)} vs periodo anterior. Conviene replicar el formato.` });
+      if (c.roi < 1) alertas.push({ orden: 1, tipo: "Anomalía de rendimiento", clase: "border-amber-500 bg-amber-50", texto: `${ref}: ROI ${roiTxt(c.roi)}; el coste (${eur(c.coste)}) supera la comisión (${eur(c.comision)}).` });
+      if (c.engagement > engMedio * 1.25 && c.conversion < convMedia * 0.75) alertas.push({ orden: 1, tipo: "Anomalía de rendimiento", clase: "border-amber-500 bg-amber-50", texto: `${ref}: engagement alto (${pct(c.engagement)}) pero conversión baja (${pct(c.conversion)}).` });
+    });
+    alertas.sort((a, b) => a.orden - b.orden);
+    document.getElementById("alertas").innerHTML = alertas.length ? alertas.map(a => `
+      <div class="border-l-4 ${a.clase} rounded-r-lg px-3 py-2 text-sm">
+        <span class="font-semibold">${a.tipo}</span> — ${a.texto}
+      </div>`).join("") : `<p class="text-sm text-slate-500">Sin alertas.</p>`;
+
+    // Oportunidades de mejora según reglas sobre productos, plataformas y campañas
+    function oportunidades() {
+      const out = [];
+      [["Producto", porProducto], ["Plataforma", porPlataforma], ["Campaña", campanias]].forEach(([tipo, lista]) => {
+        const convMed = sumaEn(lista, "ventas") / sumaEn(lista, "alcance");
+        const engMed = sumaEn(lista, "interacciones") / sumaEn(lista, "alcance");
+        lista.forEach(e => {
+          const base = { tipo, nombre: e.nombre, plataforma: tipo === "Plataforma" ? e.nombre : e.plataforma || "" };
+          if (e.roi < 1.5) out.push({ ...base, orden: e.roi < 1 ? 0 : 1, motivo: `ROI ${roiTxt(e.roi)}: reducir costes o afinar la segmentación.` });
+          if (e.conversion < convMed * 0.75) out.push({ ...base, orden: 1, motivo: e.engagement >= engMed
+            ? `Engagement alto (${pct(e.engagement)}) pero conversión baja (${pct(e.conversion)}): reforzar la llamada a la acción y el enlace de compra.`
+            : `Conversión (${pct(e.conversion)}) y engagement (${pct(e.engagement)}) bajos: probar otro formato o contenido.` });
+          if (e.variacion <= -0.3) out.push({ ...base, orden: 0, motivo: `Conversión ${pct(e.variacion)} vs periodo anterior: revisar creatividad y audiencia.` });
+        });
+      });
+      return out.sort((a, b) => a.orden - b.orden);
+    }
+
+    // Listados con filtros
+    const METRICAS = { comision: eur, conversion: pct, roi: roiTxt, engagement: pct };
+    const selLista = document.getElementById("f-lista");
+    const selMetrica = document.getElementById("f-metrica");
+    const selPlat = document.getElementById("f-plataforma");
+
+    function renderLista() {
+      const tipo = selLista.value, metrica = selMetrica.value, plataforma = selPlat.value;
+      selMetrica.disabled = tipo === "oportunidades";
+      selPlat.disabled = tipo === "productos" || tipo === "plataformas";
+      let html;
+      if (tipo === "oportunidades") {
+        const items = oportunidades().filter(o => !plataforma || o.plataforma === plataforma);
+        html = items.map(o => `
+          <li class="flex gap-3 items-start text-sm">
+            ${badge(o.orden === 0 ? "Alta" : "Media", o.orden === 0 ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700")}
+            <div><span class="font-medium">${o.tipo}: ${o.nombre}</span><br><span class="text-slate-600">${o.motivo}</span></div>
+          </li>`).join("") || `<li class="text-sm text-slate-500">Sin oportunidades para este filtro.</li>`;
+      } else {
+        let items = { productos: porProducto, plataformas: porPlataforma, campanias }[tipo];
+        if (plataforma) items = items.filter(i => i.plataforma === plataforma);
+        items = [...items].sort((a, b) => b[metrica] - a[metrica]);
+        const max = Math.max(...items.map(i => i[metrica]), 0) || 1;
+        html = items.map((i, n) => `
+          <li>
+            <div class="flex justify-between text-sm mb-1">
+              <span><span class="text-slate-400 mr-2">#${n + 1}</span><span class="font-medium">${i.nombre}</span>${i.plataforma ? ` <span class="text-xs text-slate-500">${i.plataforma}</span>` : ""}</span>
+              <span class="font-semibold">${METRICAS[metrica](i[metrica])}</span>
+            </div>
+            <div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full rounded-full bg-indigo-500" style="width:${Math.max(i[metrica] / max * 100, 1).toFixed(1)}%"></div></div>
+          </li>`).join("") || `<li class="text-sm text-slate-500">Sin resultados para este filtro.</li>`;
+      }
+      document.getElementById("lista").innerHTML = html;
+    }
+    [selLista, selMetrica, selPlat].forEach(s => s.addEventListener("change", renderLista));
+    renderLista();
+  </script>
+</body>
+</html>
